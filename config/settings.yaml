@@ -1,0 +1,51 @@
+# servis adresleri ve kafka topic isimleri .env dosyasından okunur
+# burada simülasyon, analiz ve karar parametreleri tutulur
+
+# ---- SİMÜLASYON ----
+simulation:
+  scenario_dir: sumo/scenarios
+  step_length: 1.0          # sn
+  duration: 3600            # sn, sim zamanı
+  speed_factor: 10          # sim zamanı duvar saatinden kaç kat hızlı akar
+  publish_interval: 1       # kaç sim adımında bir kafka'ya veri gönderilir
+
+# ---- KAVŞAKLAR ----
+# konum seçildikten sonra doldurulacak, her kavşak için tls id ve yön bazlı şeritler
+intersections: []
+
+# ---- TALEP ----
+# senaryo bazlı akış oranları, konum seçildikten sonra doldurulacak
+demand: {}
+
+# ---- SİNYAL PROGRAMLARI ----
+programs:
+  default: fixed
+  main: main_priority
+  side: side_priority
+
+# ---- STREAM ----
+stream:
+  window_size: 60           # sn, sim zamanına göre
+  slide: 30                 # sn
+  watermark: 30             # sn, geç gelen kayıtlar için tolerans
+
+# ---- KARAR ----
+# eşikler ilk deneme değerleri, deneylerden sonra ayarlanacak
+decision:
+  thresholds:
+    queue_length:           # araç
+      medium: 8
+      high: 15
+    waiting_time:           # sn, şerit başına ortalama
+      medium: 30
+      high: 60
+  consecutive_windows: 2    # seviye değişimi için üst üste kaç pencere gerekir
+  hysteresis: 0.15          # seviye düşerken eşiğin altına inilmesi gereken oran
+  min_control_interval: 120 # sn, iki plan değişimi arası en az süre
+
+# ---- DENEY ----
+experiment:
+  scenarios: [normal, main_surge, side_inflow]
+  modes: [fixed, adaptive]
+  seeds: [11, 22, 33]
+  output_dir: results/raw
