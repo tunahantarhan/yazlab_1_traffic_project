@@ -36,3 +36,31 @@ services:
       start_period: 15s
     networks:
       - traffic_net
+
+  kafka-init:
+    image: ${KAFKA_IMAGE}
+    container_name: kafka-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: ${KAFKA_BOOTSTRAP}
+      KAFKA_TOPIC_PARTITIONS: ${KAFKA_TOPIC_PARTITIONS}
+      TOPICS: >-
+        ${KAFKA_TOPIC_RAW}
+        ${KAFKA_TOPIC_INDICATORS}
+        ${KAFKA_TOPIC_STATES}
+        ${KAFKA_TOPIC_CONTROL}
+        ${KAFKA_TOPIC_ACTIONS}
+    # topic'ler oluşturulup container kapanır, zaten varsa atlanır
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for topic in $$TOPICS; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server $$KAFKA_BOOTSTRAP --create --if-not-exists \
+            --topic $$topic --partitions $$KAFKA_TOPIC_PARTITIONS --replication-factor 1 || exit 1
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server $$KAFKA_BOOTSTRAP --list
+    restart: "no"
+    networks:
+      - traffic_net
