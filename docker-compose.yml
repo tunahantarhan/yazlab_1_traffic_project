@@ -5,6 +5,7 @@ networks:
 
 volumes:
   clickhouse_data:
+  grafana_data:
 
 services:
   # ---- KAFKA ----
@@ -90,5 +91,24 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    networks:
+      - traffic_net
+
+  # ---- GRAFANA ----
+  grafana:
+    image: ${GRAFANA_IMAGE}
+    container_name: grafana
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
+      # eklenti grafana açılmadan önce kurulur, datasource provisioning hazır bulsun diye
+      GF_PLUGINS_PREINSTALL_SYNC: ${GRAFANA_CLICKHOUSE_PLUGIN}
+    ports:
+      - "${GRAFANA_PORT}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
     networks:
       - traffic_net
