@@ -10,7 +10,14 @@ simulation:
   publish_interval: 1       # kaç sim adımında bir kafka'ya veri gönderilir
 
 # ---- KAVŞAKLAR ----
-# konum seçildikten sonra doldurulacak, her kavşak için tls id ve yön bazlı şeritler
+# net dosyası üretildikten sonra doldurulacak
+# kavşağın şeritleri tls üzerinden otomatik bulunur, main_edges dışındaki giriş edge'leri yan yön sayılır
+# örnek:
+#   - id: K2                                       # dashboard ve raporda kullanılan kısa ad
+#     name: "Bağdat Cd / Ömerpaşa Sk"
+#     tls_id: "cluster_123_456"                    # net dosyasındaki traffic light id
+#     main_edges: ["-25871234#2", "25871234#1"]    # bağdat caddesi üzerinden kavşağa giren edge'ler
+#     side_edges: ["30145678#0"]                   # yan yoldan giren edge'ler
 intersections: []
 
 # ---- TALEP ----
