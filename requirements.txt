@@ -2,7 +2,8 @@ eclipse-sumo==1.28.0
 sumo-data==1.28.0
 sumolib==1.28.0
 traci==1.28.0
-pyyaml
+pyyaml==6.0.4
 pandas
 matplotlib
 pytest
+confluent-kafka==2.16.2
