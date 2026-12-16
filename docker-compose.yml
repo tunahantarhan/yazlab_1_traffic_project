@@ -112,3 +112,27 @@ services:
       - grafana_data:/var/lib/grafana
     networks:
       - traffic_net
+
+  # ---- SUMO BRIDGE ----
+  sumo-bridge:
+    build:
+      context: .
+      dockerfile: services/sumo_bridge/Dockerfile
+    container_name: sumo-bridge
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: ${KAFKA_BOOTSTRAP}
+      KAFKA_TOPIC_RAW: ${KAFKA_TOPIC_RAW}
+      KAFKA_TOPIC_CONTROL: ${KAFKA_TOPIC_CONTROL}
+      KAFKA_TOPIC_ACTIONS: ${KAFKA_TOPIC_ACTIONS}
+      SCENARIO: ${SCENARIO}
+      MODE: ${MODE}
+      SEED: ${SEED}
+    volumes:
+      - ./config:/app/config:ro
+      - ./sumo:/app/sumo:ro
+      - ./results:/app/results
+    networks:
+      - traffic_net
