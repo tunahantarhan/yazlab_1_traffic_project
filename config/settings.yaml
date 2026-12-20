@@ -10,32 +10,30 @@ simulation:
   publish_interval: 1       # kaç sim adımında bir kafka'ya veri gönderilir
 
 # ---- KAVŞAKLAR ----
-# net dosyası üretildikten sonra doldurulacak
-# kavşağın şeritleri tls üzerinden otomatik bulunur, main_edges dışındaki giriş edge'leri yan yön sayılır
-# örnek:
-#   - id: K2                                       # dashboard ve raporda kullanılan kısa ad
-#     name: "Bağdat Cd / Ömerpaşa Sk"
-#     tls_id: "cluster_123_456"                    # net dosyasındaki traffic light id
-#     main_edges: ["-25871234#2", "25871234#1"]    # bağdat caddesi üzerinden kavşağa giren edge'ler
-#     side_edges: ["30145678#0"]                   # yan yoldan giren edge'ler
+# Kadıköy yönünde yalnızca TLS kontrolündeki girişler listelenir.
+# Bridge, main_edges dışındaki kontrollü girişleri yan yol olarak sınıflandırır.
 intersections:
-  # K1 yalnızca İskele girişini kapsar. Çam Fıstığı çıkışı ayrı bir düğümdür.
   - id: K1
+    name: "Bağdat Caddesi / Ethem Efendi Caddesi"
+    tls_id: "cluster_13258099131_13258099138_13369351279_455860508"
+    main_edges: ["1081579823#0"]
+    side_edges: ["712200603#1"]
+  # K2'de Çam Fıstığı çıkışı ayrı bir düğümdedir ve bu TLS tarafından kontrol edilmez.
+  - id: K2
     name: "Bağdat Caddesi / Caddebostan İskele Sokağı"
     tls_id: "2434635741"
     main_edges: ["1548865817#1"]
     side_edges: ["38520968#5"]
-  - id: K2
+  - id: K3
     name: "Bağdat Caddesi / Ömerpaşa Sokağı"
     tls_id: "455860502"
     main_edges: ["712255019#1"]
     side_edges: ["-719481705#0"]
-  # K3 (Vezir) sinyalsizdir. Yakındaki TLS yan yolu kontrol etmez.
   - id: K4
     name: "Bağdat Caddesi / Tütüncü Mehmet Efendi Caddesi / Prof. Dr. Hulusi Behçet Caddesi"
-    tls_id: "2435301488"
+    tls_id: "cluster_11270465771_2435301488"
     main_edges: ["712255020#2"]
-    side_edges: ["712196670#2", "172701952#8"]
+    side_edges: ["712196670#2", "172701952#7"]
 
 # ---- TALEP ----
 # senaryo bazlı akış oranları, konum seçildikten sonra doldurulacak
