@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
+    <!-- Öncelikli programlarda iki yeşil faz arasında 5 saniye aktarılır. Sabit program en son yüklenir. -->
+    <!-- SUMO 1.28.0: Çevrim ortasında setProgram çağrısı sarıyı atlayabilir.
+         Bu dosya programlar arası güvenli geçişi tek başına sağlamaz. -->
+    <!-- K1 · Bağdat Caddesi / Ethem Efendi Caddesi | Yeşil faz sırası: ana, yan -->
+    <tlLogic id="cluster_13258099131_13258099138_13369351279_455860508" type="static" programID="main_priority" offset="0">
+        <phase duration="44" state="rrrGGGGG" />
+        <phase duration="6" state="rrrGyyyy" />
+        <phase duration="34" state="GGgGrrrr" />
+        <phase duration="6" state="yyyGrrrr" />
+    </tlLogic>
+    <tlLogic id="cluster_13258099131_13258099138_13369351279_455860508" type="static" programID="side_priority" offset="0">
+        <phase duration="34" state="rrrGGGGG" />
+        <phase duration="6" state="rrrGyyyy" />
+        <phase duration="44" state="GGgGrrrr" />
+        <phase duration="6" state="yyyGrrrr" />
+    </tlLogic>
+    <tlLogic id="cluster_13258099131_13258099138_13369351279_455860508" type="static" programID="fixed" offset="0">
+        <phase duration="39" state="rrrGGGGG" />
+        <phase duration="6" state="rrrGyyyy" />
+        <phase duration="39" state="GGgGrrrr" />
+        <phase duration="6" state="yyyGrrrr" />
+    </tlLogic>
+    <!-- K2 · Bağdat Caddesi / Caddebostan İskele Sokağı | Yeşil faz sırası: ana, yan -->
+    <tlLogic id="2434635741" type="static" programID="main_priority" offset="0">
+        <phase duration="47" state="GGGrr" />
+        <phase duration="3" state="yyyrr" />
+        <phase duration="37" state="rrrGG" />
+        <phase duration="3" state="rrryy" />
+    </tlLogic>
+    <tlLogic id="2434635741" type="static" programID="side_priority" offset="0">
+        <phase duration="37" state="GGGrr" />
+        <phase duration="3" state="yyyrr" />
+        <phase duration="47" state="rrrGG" />
+        <phase duration="3" state="rrryy" />
+    </tlLogic>
+    <tlLogic id="2434635741" type="static" programID="fixed" offset="0">
+        <phase duration="42" state="GGGrr" />
+        <phase duration="3" state="yyyrr" />
+        <phase duration="42" state="rrrGG" />
+        <phase duration="3" state="rrryy" />
+    </tlLogic>
+    <!-- K3 · Bağdat Caddesi / Ömerpaşa Sokağı | Yeşil faz sırası: yan, ana -->
+    <tlLogic id="455860502" type="static" programID="main_priority" offset="0">
+        <phase duration="35" state="GgGrrr" />
+        <phase duration="5" state="yyGrrr" />
+        <phase duration="45" state="rrGGGG" />
+        <phase duration="5" state="rrGyyy" />
+    </tlLogic>
+    <tlLogic id="455860502" type="static" programID="side_priority" offset="0">
+        <phase duration="45" state="GgGrrr" />
+        <phase duration="5" state="yyGrrr" />
+        <phase duration="35" state="rrGGGG" />
+        <phase duration="5" state="rrGyyy" />
+    </tlLogic>
+    <tlLogic id="455860502" type="static" programID="fixed" offset="0">
+        <phase duration="40" state="GgGrrr" />
+        <phase duration="5" state="yyGrrr" />
+        <phase duration="40" state="rrGGGG" />
+        <phase duration="5" state="rrGyyy" />
+    </tlLogic>
+    <!-- K4 · Bağdat Caddesi / Tütüncü Mehmet Efendi Caddesi / Prof. Dr. Hulusi Behçet Caddesi | Yeşil faz sırası: yan, ana -->
+    <tlLogic id="cluster_11270465771_2435301488" type="static" programID="main_priority" offset="0">
+        <phase duration="34" state="GgrrrrGg" />
+        <phase duration="6" state="yyrrrryy" />
+        <phase duration="44" state="rrGGGGrr" />
+        <phase duration="6" state="rryyyyrr" />
+    </tlLogic>
+    <tlLogic id="cluster_11270465771_2435301488" type="static" programID="side_priority" offset="0">
+        <phase duration="44" state="GgrrrrGg" />
+        <phase duration="6" state="yyrrrryy" />
+        <phase duration="34" state="rrGGGGrr" />
+        <phase duration="6" state="rryyyyrr" />
+    </tlLogic>
+    <tlLogic id="cluster_11270465771_2435301488" type="static" programID="fixed" offset="0">
+        <phase duration="39" state="GgrrrrGg" />
+        <phase duration="6" state="yyrrrryy" />
+        <phase duration="39" state="rrGGGGrr" />
+        <phase duration="6" state="rryyyyrr" />
+    </tlLogic>
+</additional>
