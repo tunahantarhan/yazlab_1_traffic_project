@@ -1,0 +1,10 @@
+<!-- kafka bağlantı bilgileri ortam değişkenlerinden macro olarak okunur, sql içinde topic adı yazılmaz -->
+<clickhouse>
+    <macros>
+        <kafka_bootstrap from_env="KAFKA_BOOTSTRAP"/>
+        <topic_raw from_env="KAFKA_TOPIC_RAW"/>
+        <topic_indicators from_env="KAFKA_TOPIC_INDICATORS"/>
+        <topic_states from_env="KAFKA_TOPIC_STATES"/>
+        <topic_actions from_env="KAFKA_TOPIC_ACTIONS"/>
+    </macros>
+</clickhouse>
