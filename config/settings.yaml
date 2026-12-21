@@ -50,6 +50,7 @@ stream:
   window_size: 60           # sn, sim zamanına göre
   slide: 30                 # sn
   watermark: 30             # sn, geç gelen kayıtlar için tolerans
+  trigger_seconds: 2        # spark'ın micro-batch aralığı, duvar saati
 
 # ---- KARAR ----
 # eşikler ilk deneme değerleri, deneylerden sonra ayarlanacak

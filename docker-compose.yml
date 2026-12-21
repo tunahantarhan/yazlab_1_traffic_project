@@ -136,3 +136,23 @@ services:
       - ./results:/app/results
     networks:
       - traffic_net
+
+  # ---- SPARK ----
+  stream-processor:
+    build:
+      context: .
+      dockerfile: services/stream_processor/Dockerfile
+    container_name: stream-processor
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BOOTSTRAP: ${KAFKA_BOOTSTRAP}
+      KAFKA_TOPIC_RAW: ${KAFKA_TOPIC_RAW}
+      KAFKA_TOPIC_INDICATORS: ${KAFKA_TOPIC_INDICATORS}
+    volumes:
+      - ./config:/app/config:ro
+    restart: unless-stopped
+    networks:
+      - traffic_net
+
