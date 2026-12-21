@@ -59,7 +59,7 @@ def main():
 
     traci.start(build_command(sim, args.scenario, args.seed, out_dir, args.gui))
     try:
-        intersections = resolve_intersections(settings["intersections"])
+        intersections = resolve_intersections(settings["intersections"], sim.get("approach_length", 0))
         subscribe(intersections)
         default_program = settings["programs"]["default"]
         for inter in intersections:

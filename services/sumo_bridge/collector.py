@@ -17,6 +17,7 @@ class LaneInfo:
     lane_id: str
     edge_id: str
     direction: str
+    controlled: bool = True
 
 
 @dataclass
@@ -27,8 +28,48 @@ class Intersection:
     lanes: list
 
 
-def resolve_intersections(items):
+def build_upstream_map():
+    # her şeridi besleyen şeritler bağlantılardan çıkarılır, iç (junction) şeritleri atlanır
+    upstream = {}
+    for lane_id in traci.lane.getIDList():
+        if lane_id.startswith(":"):
+            continue
+        for link in traci.lane.getLinks(lane_id):
+            upstream.setdefault(link[0], []).append((lane_id, link[6]))
+    return upstream
+
+
+def approach_lanes(start_lanes, upstream, stop_lanes, max_length):
+    # tls şeritleri kısa olabildiği için kuyruk ölçümü durma çizgisinden max_length metreye kadar geriye uzatılır
+    found = []
+    seen = set(start_lanes)
+    stack = [(lane_id, traci.lane.getLength(lane_id)) for lane_id in start_lanes]
+    while stack:
+        lane_id, dist = stack.pop()
+        if dist >= max_length:
+            continue
+        preds = upstream.get(lane_id, [])
+        # tek besleyen varsa o izlenir, birden fazlaysa sadece düz gelenler alınır
+        if len(preds) > 1:
+            preds = [p for p in preds if p[1] == "s"]
+        for prev, _ in preds:
+            if prev in seen or prev in stop_lanes:
+                continue
+            seen.add(prev)
+            found.append(prev)
+            stack.append((prev, dist + traci.lane.getLength(prev)))
+    return found
+
+
+def resolve_intersections(items, approach_length=0):
     # kavşağın kontrol ettiği şeritler traci'den alınır, main_edges listesinde olmayanlar yan yön sayılır
+    upstream = build_upstream_map() if approach_length > 0 else {}
+    # başka bir sinyalin kontrol ettiği şeritlere geçilmez
+    signal_lanes = {
+        lane_id
+        for tls in traci.trafficlight.getIDList()
+        for lane_id in traci.trafficlight.getControlledLanes(tls)
+    }
     result = []
     for item in items:
         tls_id = str(item["tls_id"])
@@ -38,6 +79,12 @@ def resolve_intersections(items):
             edge_id = traci.lane.getEdgeID(lane_id)
             direction = "main" if edge_id in main_edges else "side"
             lanes.append(LaneInfo(lane_id, edge_id, direction))
+        if approach_length > 0:
+            for direction in ("main", "side"):
+                start = [lane.lane_id for lane in lanes if lane.direction == direction and lane.controlled]
+                known = {lane.lane_id for lane in lanes}
+                for lane_id in approach_lanes(start, upstream, signal_lanes | known, approach_length):
+                    lanes.append(LaneInfo(lane_id, traci.lane.getEdgeID(lane_id), direction, controlled=False))
         result.append(Intersection(str(item["id"]), item.get("name", ""), tls_id, lanes))
     return result
 

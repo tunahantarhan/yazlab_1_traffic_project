@@ -8,6 +8,7 @@ simulation:
   duration: 3600            # sn, sim zamanı
   speed_factor: 10          # sim zamanı duvar saatinden kaç kat hızlı akar
   publish_interval: 1       # kaç sim adımında bir kafka'ya veri gönderilir
+  approach_length: 150      # m, kuyruk ölçümü için durma çizgisinden geriye taranan mesafe, 0 ise sadece tls şeritleri
 
 # ---- KAVŞAKLAR ----
 # Kadıköy yönünde yalnızca TLS kontrolündeki girişler listelenir.
