@@ -1,8 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <additional xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://sumo.dlr.de/xsd/additional_file.xsd">
     <!-- Öncelikli programlarda iki yeşil faz arasında 5 saniye aktarılır. Sabit program en son yüklenir. -->
-    <!-- SUMO 1.28.0: Çevrim ortasında setProgram çağrısı sarıyı atlayabilir.
-         Bu dosya programlar arası güvenli geçişi tek başına sağlamaz. -->
+    <!-- Dört hedef kavşağın her birinde fixed, main_priority ve side_priority aynı
+         faz sırasını ve state dizilerini kullanır. Bu uyum sayesinde Actuator program değiştirirken
+         mevcut fazı ve ışık durumunu korur. Her simülasyon adımında fazı izler,
+         aynı fazdaki ardışık değişikliklerde faz başlangıcını korur.
+         Yeni programdaki faz süresinden fazda gerçekten geçen süreyi çıkarır.
+         Kalan süre sıfır olabilir. SUMO 1.28.0 ve TraCI ile yapılan entegrasyon
+         testlerinde Actuator üzerinden sınanan geçişlerde sarı süreleri korundu. -->
     <!-- K1 · Bağdat Caddesi / Ethem Efendi Caddesi | Yeşil faz sırası: ana, yan -->
     <tlLogic id="cluster_13258099131_13258099138_13369351279_455860508" type="static" programID="main_priority" offset="0">
         <phase duration="44" state="rrrGGGGG" />

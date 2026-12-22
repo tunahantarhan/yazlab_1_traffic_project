@@ -35,7 +35,7 @@ Bağdat Caddesi üzerindeki Kadıköy yönlü girişler ana yol olarak sınıfla
 | K4 | Yan | Tütüncü Mehmet Efendi Caddesi | `712196670#2` | 1 | 95,90 |
 | K4 | Yan | Prof. Dr. Hulusi Behçet Caddesi | `172701952#7` | 1 | 48,12 |
 
-**Kuyruk ölçümü.** K2’nin dört giriş şeridi, K3’ün Ömerpaşa giriş şeridi ve K4’ün üç ana yol şeridi 2 metreden kısadır. [Bridge](../../services/sumo_bridge/collector.py) yalnızca TLS’nin kontrol ettiği giriş şeritlerini izler. Daha gerideki yol kesitlerinde bekleyen araçlar ölçüm dışında kalabilir. Bu riskin büyüklüğü araçlı deneyle ölçülmedi.
+**Kuyruk ölçümü.** K2’nin dört giriş şeridi, K3’ün Ömerpaşa giriş şeridi ve K4’ün üç ana yol şeridi 2 metreden kısadır. [Collector](../../services/sumo_bridge/collector.py), TLS’nin kontrol ettiği giriş şeritlerinden başlayarak araçların geldiği yönde üst akış şeritlerini de izler. [Yapılandırmada](../../config/settings.yaml) `simulation.approach_length` değeri 150 metredir. Üst akış şeritleri girişin ana yol veya yan yol sınıfını korur. `approach_length` sıfır olduğunda yalnızca doğrudan kontrol edilen şeritler ölçülür. Collector tek öncül varsa onu, birden fazla öncül varsa yalnızca düz bağlantıları izler. Başka bir sinyalin kontrol ettiği şeride geçmez ve aynı şeridi iki kez saymaz. Şeritler bütünüyle ölçüme katıldığı için izlenen mesafe 150 metreyi aşabilir veya başka bir sinyalde daha erken bitebilir. Bu yaklaşım K2, K3 ve K4’te kısa girişlerin gerisindeki kuyruğun eksik sayılma riskini azaltır. Ölçüm doğruluğu henüz araçlı deneyle değerlendirilmedi.
 
 ## Sinyal programları
 
