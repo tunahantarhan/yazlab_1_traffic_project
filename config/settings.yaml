@@ -38,7 +38,84 @@ intersections:
 
 # ---- TALEP ----
 # senaryo bazlı akış oranları, konum seçildikten sonra doldurulacak
-demand: {}
+demand:
+  # Saha sayımı yoktur. Değerler sentetik deney talebidir.
+  unit: vehicles_per_hour
+  vehicle_type:
+    id: car
+    vClass: passenger
+    carFollowModel: Krauss
+    maxSpeed: 13.888889  # m/s, yaklaşık 50 km/sa
+    speedFactor: 1.0
+    speedDev: 0.0
+  generation:
+    # N = round(oran * simulation.duration / 3600). Rota başına tek
+    # random.Random(seed * 100 + rota_indeksi) akışıyla araç başına bir randrange(duration).
+    # Rota indeksi aşağıdaki sırada 0'dan başlar. (saniye, rota indeksi,
+    # araç indeksi) sırasıyla yazılır. Mod üretime dahil edilmez.
+    method: uniform_seconds_fixed_count
+    departLane: best
+  routes:
+    route_main: [
+      "1081579823#0", "712255015#0", "712255015#1", "1548865818",
+      "1548865817#0", "1548865817#1", "712255016#0", "712255016#1",
+      "712255017#0", "712255017#1", "712255019#0", "712255019#1",
+      "712255018#0", "712255018#1", "712255018#2", "712255018#3",
+      "712255020#0", "712255020#1", "712255020#2", "680549716#0",
+      "680549716#1", "680549716#2"
+    ]
+    route_k1_ethem: [
+      "712200603#0", "712200603#1", "712255015#0", "712255015#1",
+      "1548865818", "1548865817#0", "1548865817#1", "712255016#0",
+      "712255016#1", "712255017#0", "712255017#1", "712255019#0",
+      "712255019#1", "712255018#0", "712255018#1", "712255018#2",
+      "712255018#3", "712255020#0", "712255020#1", "712255020#2",
+      "680549716#0", "680549716#1", "680549716#2"
+    ]
+    route_k2_iskele: [
+      "38520968#1", "38520968#3", "38520968#4", "38520968#5",
+      "712255016#0", "712255016#1", "712255017#0", "712255017#1",
+      "712255019#0", "712255019#1", "712255018#0", "712255018#1",
+      "712255018#2", "712255018#3", "712255020#0", "712255020#1",
+      "712255020#2", "680549716#0", "680549716#1", "680549716#2"
+    ]
+    route_k3_omerpasa: [
+      "-719481705#2", "-719481705#1", "-719481705#0", "712255018#0",
+      "712255018#1", "712255018#2", "712255018#3", "712255020#0",
+      "712255020#1", "712255020#2", "680549716#0", "680549716#1",
+      "680549716#2"
+    ]
+    route_k4_tutuncu: [
+      "712196670#1", "712196670#2", "680549716#0", "680549716#1",
+      "680549716#2"
+    ]
+    route_k4_hulusi: [
+      "172701952#1", "172701952#2", "172701952#3", "172701952#4",
+      "172701952#5", "172701952#6", "172701952#7", "680549716#0",
+      "680549716#1", "680549716#2"
+    ]
+  scenarios:
+    normal:
+      route_main: 900
+      route_k1_ethem: 150
+      route_k2_iskele: 150
+      route_k3_omerpasa: 150
+      route_k4_tutuncu: 150
+      route_k4_hulusi: 100
+    main_surge:
+      route_main: 1500
+      route_k1_ethem: 150
+      route_k2_iskele: 150
+      route_k3_omerpasa: 150
+      route_k4_tutuncu: 150
+      route_k4_hulusi: 100
+    side_inflow:
+      route_main: 900
+      route_k1_ethem: 300
+      route_k2_iskele: 300
+      route_k3_omerpasa: 300
+      route_k4_tutuncu: 300
+      route_k4_hulusi: 200
 
 # ---- SİNYAL PROGRAMLARI ----
 programs:
