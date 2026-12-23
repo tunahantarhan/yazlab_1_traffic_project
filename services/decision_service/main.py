@@ -1,6 +1,8 @@
 import json
 import logging
 import os
+import signal
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -59,6 +61,8 @@ def main():
         "auto.offset.reset": "latest",
     })
     consumer.subscribe([os.environ["KAFKA_TOPIC_INDICATORS"]])
+    # docker stop'ta consumer kapatılıp gruptan çıkılır, yeni container rebalance beklemez
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 
     # her run ve kavşak için ayrı durum tutulur
     controllers = {}
