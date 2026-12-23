@@ -62,7 +62,7 @@ def main():
 
     # her run ve kavşak için ayrı durum tutulur
     controllers = {}
-    log.info("karar servisi başladı, eşikler: queue=%s wait=%s", cfg.queue_limits, cfg.wait_limits)
+    log.info("karar servisi başladı, eşikler: %s, kavşak istisnaları: %s", cfg.thresholds, cfg.overrides)
 
     try:
         while True:
@@ -80,7 +80,8 @@ def main():
             for ind in sorted(batch, key=lambda x: x["window_end"]):
                 key = (ind["run_id"], ind["tls_id"])
                 if key not in controllers:
-                    controllers[key] = IntersectionController(cfg, apply_commands=ind["mode"] == "adaptive")
+                    controllers[key] = IntersectionController(cfg, intersection=ind["intersection"],
+                                                              apply_commands=ind["mode"] == "adaptive")
                 state, command = controllers[key].evaluate(ind)
                 if state is None:
                     continue

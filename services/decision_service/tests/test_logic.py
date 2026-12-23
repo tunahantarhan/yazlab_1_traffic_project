@@ -3,19 +3,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+import pytest  # noqa: E402
+
 from logic import HIGH, LOW, MEDIUM, DecisionConfig, IntersectionController, metric_level  # noqa: E402
 
 LIMITS = {"medium": 8, "high": 15}
 
 
-def make_cfg(consecutive=2, interval=120):
+def make_cfg(consecutive=2, interval=120, side_queue=None, overrides=None):
+    direction = {"queue_length": {"medium": 8, "high": 15}, "waiting_time": {"medium": 30, "high": 60}}
+    side = dict(direction, queue_length=side_queue or direction["queue_length"])
     return DecisionConfig(
-        queue_limits={"medium": 8, "high": 15},
-        wait_limits={"medium": 30, "high": 60},
+        thresholds={"main": direction, "side": side},
         consecutive_windows=consecutive,
         hysteresis=0.2,
         min_control_interval=interval,
         programs={"default": "fixed", "main": "main_priority", "side": "side_priority"},
+        overrides=overrides or {},
     )
 
 
@@ -89,6 +93,37 @@ def test_both_high_uses_pressure():
     ctrl = IntersectionController(make_cfg(consecutive=1))
     _, cmd = ctrl.evaluate(window(60, mq=16, sq=30))
     assert cmd["program_id"] == "side_priority"
+
+
+# ---- YÖN VE KAVŞAK BAZLI EŞİKLER ----
+def test_side_uses_its_own_thresholds():
+    # yan yolun eşiği düşük olduğu için aynı kuyruk yan yolda HIGH, ana yolda LOW sayılır
+    ctrl = IntersectionController(make_cfg(consecutive=1, side_queue={"medium": 3, "high": 6}))
+    state, cmd = ctrl.evaluate(window(60, mq=6, sq=6))
+    assert state["main_level"] == "LOW" and state["side_level"] == "HIGH"
+    assert cmd["program_id"] == "side_priority"
+
+
+def test_pressure_is_relative_to_direction_limits():
+    # ikisi de HIGH, ana yol 16/15, yan yol 9/6 oranında, yan yol daha sıkışık sayılır
+    ctrl = IntersectionController(make_cfg(consecutive=1, side_queue={"medium": 3, "high": 6}))
+    _, cmd = ctrl.evaluate(window(60, mq=16, sq=9))
+    assert cmd["program_id"] == "side_priority"
+
+
+def test_intersection_override_only_changes_given_values():
+    cfg = make_cfg(consecutive=1, overrides={"K4": {"main": {"queue_length": {"high": 25}}}})
+    k4 = IntersectionController(cfg, intersection="K4")
+    assert k4.limits["main"]["queue_length"] == {"medium": 8, "high": 25}
+    assert k4.limits["side"] == IntersectionController(cfg, intersection="K1").limits["side"]
+    state, cmd = k4.evaluate(window(60, mq=20))
+    assert state["main_level"] == "MEDIUM" and cmd is None
+
+
+def test_invalid_override_is_rejected():
+    cfg = make_cfg(overrides={"K2": {"side": {"waiting_time": {"medium": 70}}}})
+    with pytest.raises(ValueError):
+        IntersectionController(cfg, intersection="K2")
 
 
 # ---- DİĞER ----

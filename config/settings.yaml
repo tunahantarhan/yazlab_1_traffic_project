@@ -132,15 +132,21 @@ stream:
   trigger_seconds: 2        # spark'ın micro-batch aralığı, duvar saati
 
 # ---- KARAR ----
-# eşikler ilk deneme değerleri, deneylerden sonra ayarlanacak
+# eşikler ilk deneme değerleri, fixed normal koşumlarından ayarlanacak
+# queue_length: pencere boyunca o yöndeki tüm şeritlerin toplam kuyruğu (araç, adım ortalaması)
+# waiting_time: araç başına ortalama anlık bekleme (sn), toplam bekleme / toplam araç
 decision:
+  # ana ve yan yolun şerit sayısı farklı olduğu için eşikler yön bazlı tutulur
   thresholds:
-    queue_length:           # araç
-      medium: 8
-      high: 15
-    waiting_time:           # sn, şerit başına ortalama
-      medium: 30
-      high: 60
+    main:
+      queue_length: {medium: 8, high: 15}
+      waiting_time: {medium: 30, high: 60}
+    side:
+      queue_length: {medium: 4, high: 6}
+      waiting_time: {medium: 30, high: 60}
+  # kavşağa özel eşikler, verilmeyen değerler yukarıdaki varsayılanlardan alınır
+  # örnek: K4: {main: {queue_length: {medium: 12, high: 20}}}
+  overrides: {}
   consecutive_windows: 2    # seviye değişimi için üst üste kaç pencere gerekir
   hysteresis: 0.15          # seviye düşerken eşiğin altına inilmesi gereken oran
   min_control_interval: 120 # sn, iki plan değişimi arası en az süre

@@ -2,28 +2,44 @@ from dataclasses import dataclass, field
 
 LOW, MEDIUM, HIGH = 0, 1, 2
 LEVEL_NAMES = {LOW: "LOW", MEDIUM: "MEDIUM", HIGH: "HIGH"}
+DIRECTIONS = ("main", "side")
+METRICS = ("queue_length", "waiting_time")
 
 
 @dataclass
 class DecisionConfig:
-    queue_limits: dict
-    wait_limits: dict
+    thresholds: dict
     consecutive_windows: int
     hysteresis: float
     min_control_interval: float
     programs: dict
+    overrides: dict = field(default_factory=dict)
 
     @classmethod
     def from_settings(cls, settings):
         dec = settings["decision"]
         return cls(
-            queue_limits=dec["thresholds"]["queue_length"],
-            wait_limits=dec["thresholds"]["waiting_time"],
+            thresholds=dec["thresholds"],
             consecutive_windows=dec["consecutive_windows"],
             hysteresis=dec["hysteresis"],
             min_control_interval=dec["min_control_interval"],
             programs=settings["programs"],
+            overrides=dec.get("overrides") or {},
         )
+
+    def limits_for(self, intersection):
+        # yön bazlı varsayılan eşiklerin üstüne kavşağa özel değerler yazılır
+        custom = self.overrides.get(intersection) or {}
+        limits = {}
+        for direction in DIRECTIONS:
+            limits[direction] = {}
+            for metric in METRICS:
+                merged = dict(self.thresholds[direction][metric])
+                merged.update((custom.get(direction) or {}).get(metric) or {})
+                if merged["medium"] >= merged["high"]:
+                    raise ValueError(f"{intersection} {direction} {metric}: medium eşiği high'dan küçük olmalı")
+                limits[direction][metric] = merged
+        return limits
 
 
 def metric_level(value, limits, current, hysteresis):
@@ -37,14 +53,15 @@ def metric_level(value, limits, current, hysteresis):
     return LOW
 
 
-def pressure(queue, wait, cfg):
-    # eşit seviyede hangi yönün daha sıkışık olduğu eşiklere oranla bulunur
-    return max(queue / cfg.queue_limits["high"], wait / cfg.wait_limits["high"])
+def pressure(queue, wait, limits):
+    # eşit seviyede hangi yönün daha sıkışık olduğu kendi high eşiğine oranla bulunur
+    return max(queue / limits["queue_length"]["high"], wait / limits["waiting_time"]["high"])
 
 
 @dataclass
 class IntersectionController:
     cfg: DecisionConfig
+    intersection: str = ""
     apply_commands: bool = True
     main_level: int = LOW
     side_level: int = LOW
@@ -53,15 +70,18 @@ class IntersectionController:
     consecutive: int = 0
     last_switch: float = field(default=float("-inf"))
     last_window_end: int = -1
+    limits: dict = field(default_factory=dict)
 
     def __post_init__(self):
         if not self.active_program:
             self.active_program = self.cfg.programs["default"]
+        self.limits = self.cfg.limits_for(self.intersection)
 
-    def direction_level(self, queue, wait, current):
+    def direction_level(self, direction, queue, wait, current):
+        limits = self.limits[direction]
         return max(
-            metric_level(queue, self.cfg.queue_limits, current, self.cfg.hysteresis),
-            metric_level(wait, self.cfg.wait_limits, current, self.cfg.hysteresis),
+            metric_level(queue, limits["queue_length"], current, self.cfg.hysteresis),
+            metric_level(wait, limits["waiting_time"], current, self.cfg.hysteresis),
         )
 
     def target_program(self, ind):
@@ -73,8 +93,8 @@ class IntersectionController:
             return self.active_program
         if self.main_level != self.side_level:
             return self.cfg.programs["main"] if self.main_level > self.side_level else self.cfg.programs["side"]
-        main_p = pressure(ind["main_queue"], ind["main_wait"], self.cfg)
-        side_p = pressure(ind["side_queue"], ind["side_wait"], self.cfg)
+        main_p = pressure(ind["main_queue"], ind["main_wait"], self.limits["main"])
+        side_p = pressure(ind["side_queue"], ind["side_wait"], self.limits["side"])
         return self.cfg.programs["main"] if main_p >= side_p else self.cfg.programs["side"]
 
     def evaluate(self, ind):
@@ -83,8 +103,8 @@ class IntersectionController:
             return None, None
         self.last_window_end = ind["window_end"]
 
-        self.main_level = self.direction_level(ind["main_queue"], ind["main_wait"], self.main_level)
-        self.side_level = self.direction_level(ind["side_queue"], ind["side_wait"], self.side_level)
+        self.main_level = self.direction_level("main", ind["main_queue"], ind["main_wait"], self.main_level)
+        self.side_level = self.direction_level("side", ind["side_queue"], ind["side_wait"], self.side_level)
         level = max(self.main_level, self.side_level)
         target = self.target_program(ind)
         now = ind["sim_time_end"]
