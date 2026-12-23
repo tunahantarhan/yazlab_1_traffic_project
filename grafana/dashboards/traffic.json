@@ -1,0 +1,695 @@
+{
+  "id": null,
+  "uid": "bagdat-traffic",
+  "title": "Bağdat Caddesi — Trafik Yönetimi",
+  "tags": [
+    "traffic",
+    "sumo",
+    "clickhouse"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 42,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now+1h"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "run_id",
+        "label": "Deney",
+        "type": "query",
+        "datasource": {
+          "type": "grafana-clickhouse-datasource",
+          "uid": "clickhouse"
+        },
+        "query": {
+          "refId": "var",
+          "queryType": "sql",
+          "rawSql": "SELECT DISTINCT run_id\nFROM traffic.intersection_indicators\nORDER BY run_id DESC"
+        },
+        "definition": "SELECT DISTINCT run_id\nFROM traffic.intersection_indicators\nORDER BY run_id DESC",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "allowCustomValue": false,
+        "skipUrlSync": true,
+        "sort": 0,
+        "options": [],
+        "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "K1 — Trafik Yoğunluğu",
+      "description": "Ethem Efendi · Son karar penceresindeki yoğunluk seviyesi.",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(level), tuple(sim_time_end, window_end, decided_at))) AS value\nFROM traffic.intersection_states\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K1'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "LOW": {
+                  "text": "Düşük",
+                  "color": "green",
+                  "index": 0
+                },
+                "MEDIUM": {
+                  "text": "Orta",
+                  "color": "yellow",
+                  "index": 1
+                },
+                "HIGH": {
+                  "text": "Yüksek",
+                  "color": "red",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "K2 — Trafik Yoğunluğu",
+      "description": "Caddebostan İskele · Son karar penceresindeki yoğunluk seviyesi.",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(level), tuple(sim_time_end, window_end, decided_at))) AS value\nFROM traffic.intersection_states\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K2'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "LOW": {
+                  "text": "Düşük",
+                  "color": "green",
+                  "index": 0
+                },
+                "MEDIUM": {
+                  "text": "Orta",
+                  "color": "yellow",
+                  "index": 1
+                },
+                "HIGH": {
+                  "text": "Yüksek",
+                  "color": "red",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "K3 — Trafik Yoğunluğu",
+      "description": "Ömerpaşa · Son karar penceresindeki yoğunluk seviyesi.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(level), tuple(sim_time_end, window_end, decided_at))) AS value\nFROM traffic.intersection_states\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K3'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "LOW": {
+                  "text": "Düşük",
+                  "color": "green",
+                  "index": 0
+                },
+                "MEDIUM": {
+                  "text": "Orta",
+                  "color": "yellow",
+                  "index": 1
+                },
+                "HIGH": {
+                  "text": "Yüksek",
+                  "color": "red",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "K4 — Trafik Yoğunluğu",
+      "description": "Tütüncü Mehmet Efendi / Hulusi Behçet · Son karar penceresindeki yoğunluk seviyesi.",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(level), tuple(sim_time_end, window_end, decided_at))) AS value\nFROM traffic.intersection_states\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K4'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "LOW": {
+                  "text": "Düşük",
+                  "color": "green",
+                  "index": 0
+                },
+                "MEDIUM": {
+                  "text": "Orta",
+                  "color": "yellow",
+                  "index": 1
+                },
+                "HIGH": {
+                  "text": "Yüksek",
+                  "color": "red",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "K1 — Aktif Sinyal Programı",
+      "description": "Ethem Efendi · SUMO’da son gözlenen program.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(program_id), tuple(sim_time, produced_at))) AS value\nFROM traffic.raw_lane_metrics\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K1'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fixed": {
+                  "text": "Sabit",
+                  "color": "blue",
+                  "index": 0
+                },
+                "main_priority": {
+                  "text": "Ana yol öncelikli",
+                  "color": "orange",
+                  "index": 1
+                },
+                "side_priority": {
+                  "text": "Yan yol öncelikli",
+                  "color": "purple",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "K2 — Aktif Sinyal Programı",
+      "description": "Caddebostan İskele · SUMO’da son gözlenen program.",
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(program_id), tuple(sim_time, produced_at))) AS value\nFROM traffic.raw_lane_metrics\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K2'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fixed": {
+                  "text": "Sabit",
+                  "color": "blue",
+                  "index": 0
+                },
+                "main_priority": {
+                  "text": "Ana yol öncelikli",
+                  "color": "orange",
+                  "index": 1
+                },
+                "side_priority": {
+                  "text": "Yan yol öncelikli",
+                  "color": "purple",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "K3 — Aktif Sinyal Programı",
+      "description": "Ömerpaşa · SUMO’da son gözlenen program.",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(program_id), tuple(sim_time, produced_at))) AS value\nFROM traffic.raw_lane_metrics\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K3'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fixed": {
+                  "text": "Sabit",
+                  "color": "blue",
+                  "index": 0
+                },
+                "main_priority": {
+                  "text": "Ana yol öncelikli",
+                  "color": "orange",
+                  "index": 1
+                },
+                "side_priority": {
+                  "text": "Yan yol öncelikli",
+                  "color": "purple",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "K4 — Aktif Sinyal Programı",
+      "description": "Tütüncü Mehmet Efendi / Hulusi Behçet · SUMO’da son gözlenen program.",
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(count() = 0, 'Veri yok',\n          argMax(toString(program_id), tuple(sim_time, produced_at))) AS value\nFROM traffic.raw_lane_metrics\nWHERE run_id = ${run_id:sqlstring} AND intersection = 'K4'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fixed": {
+                  "text": "Sabit",
+                  "color": "blue",
+                  "index": 0
+                },
+                "main_priority": {
+                  "text": "Ana yol öncelikli",
+                  "color": "orange",
+                  "index": 1
+                },
+                "side_priority": {
+                  "text": "Yan yol öncelikli",
+                  "color": "purple",
+                  "index": 2
+                },
+                "Veri yok": {
+                  "text": "Veri yok",
+                  "color": "gray",
+                  "index": 3
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    }
+  ]
+}
