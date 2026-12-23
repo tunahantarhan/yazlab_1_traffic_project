@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 
 import yaml
@@ -132,6 +133,10 @@ def main():
         .trigger(processingTime=f"{stream.get('trigger_seconds', 2)} seconds")
         .start()
     )
+    # latest offset'ler ilk trigger'da belirlenir, deney scripti bridge'i bu satırdan sonra başlatır
+    while query.isActive and query.lastProgress is None:
+        time.sleep(1)
+    print("indicators akışı hazır", flush=True)
     query.awaitTermination()
 
 
