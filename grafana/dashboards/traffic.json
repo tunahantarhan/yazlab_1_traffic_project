@@ -690,6 +690,766 @@
         "graphMode": "none",
         "justifyMode": "center"
       }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "K1 — Kuyruk Uzunluğu",
+      "description": "Ethem Efendi · 60 saniyelik pencerede yönün tüm ölçüm şeritlerinde adım başına ortalama duran araç sayısı (araç). Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_queue AS \"Ana yol\",\n    side_queue AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K1'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: araç",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Kuyruk (araç)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "K1 — Bekleme Süresi",
+      "description": "Ethem Efendi · 60 saniyelik pencerede yönün toplam bekleme süresinin araç gözlemi sayısına oranı (saniye). Araç gözlemi yoksa Spark 0 döndürür. Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_wait AS \"Ana yol\",\n    side_wait AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K1'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Bekleme (s)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "K2 — Kuyruk Uzunluğu",
+      "description": "Caddebostan İskele · 60 saniyelik pencerede yönün tüm ölçüm şeritlerinde adım başına ortalama duran araç sayısı (araç). Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_queue AS \"Ana yol\",\n    side_queue AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K2'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: araç",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Kuyruk (araç)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "K2 — Bekleme Süresi",
+      "description": "Caddebostan İskele · 60 saniyelik pencerede yönün toplam bekleme süresinin araç gözlemi sayısına oranı (saniye). Araç gözlemi yoksa Spark 0 döndürür. Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_wait AS \"Ana yol\",\n    side_wait AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K2'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Bekleme (s)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "K3 — Kuyruk Uzunluğu",
+      "description": "Ömerpaşa · 60 saniyelik pencerede yönün tüm ölçüm şeritlerinde adım başına ortalama duran araç sayısı (araç). Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_queue AS \"Ana yol\",\n    side_queue AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K3'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: araç",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Kuyruk (araç)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "K3 — Bekleme Süresi",
+      "description": "Ömerpaşa · 60 saniyelik pencerede yönün toplam bekleme süresinin araç gözlemi sayısına oranı (saniye). Araç gözlemi yoksa Spark 0 döndürür. Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_wait AS \"Ana yol\",\n    side_wait AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K3'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Bekleme (s)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "K4 — Kuyruk Uzunluğu",
+      "description": "Tütüncü Mehmet Efendi / Hulusi Behçet · 60 saniyelik pencerede yönün tüm ölçüm şeritlerinde adım başına ortalama duran araç sayısı (araç). Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_queue AS \"Ana yol\",\n    side_queue AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K4'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: araç",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Kuyruk (araç)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "K4 — Bekleme Süresi",
+      "description": "Tütüncü Mehmet Efendi / Hulusi Behçet · 60 saniyelik pencerede yönün toplam bekleme süresinin araç gözlemi sayısına oranı (saniye). Araç gözlemi yoksa Spark 0 döndürür. Zaman ekseni simülasyon zamanına dayalı olay zamanını gösterir (window_end). Pencere 30 saniyede bir kayar.",
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT\n    window_end AS time,\n    main_wait AS \"Ana yol\",\n    side_wait AS \"Yan yol\"\nFROM traffic.intersection_indicators\nWHERE run_id = ${run_id:sqlstring}\n  AND intersection = 'K4'\n  AND $__timeFilter_ms(window_end)\nORDER BY time ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n         main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC\nLIMIT 1 BY window_end"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Bekleme (s)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ana yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Yan yol"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
     }
   ]
 }
