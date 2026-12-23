@@ -1450,6 +1450,456 @@
           "sort": "none"
         }
       }
+    },
+    {
+      "id": 17,
+      "type": "state-timeline",
+      "title": "Kavşak Sinyal Programı Geçişleri",
+      "description": "SUMO’dan okunan gerçek program. Simülasyon tabanlı olay zamanında her gözlem bir saniyeyi kapsar. Eksik ölçümler boş kalır.",
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 24,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT event_ts AS time, addSeconds(event_ts, 1) AS timeEnd,\n    nullIf(maxIf(toString(program_id), intersection = 'K1'), '') AS K1,\n    nullIf(maxIf(toString(program_id), intersection = 'K2'), '') AS K2,\n    nullIf(maxIf(toString(program_id), intersection = 'K3'), '') AS K3,\n    nullIf(maxIf(toString(program_id), intersection = 'K4'), '') AS K4\nFROM (\n    SELECT intersection, sim_time, event_ts, program_id\n    FROM traffic.raw_lane_metrics\n    WHERE run_id = ${run_id:sqlstring}\n      AND intersection IN ('K1','K2','K3','K4')\n      AND $__timeFilter_ms(event_ts)\n    ORDER BY produced_at DESC, ingested_at DESC, event_ts DESC, program_id DESC, lane_id DESC\n    LIMIT 1 BY intersection, sim_time\n)\nGROUP BY event_ts\nORDER BY time ASC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "spanNulls": false,
+            "fillOpacity": 90,
+            "lineWidth": 0
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "fixed": {
+                  "text": "Sabit",
+                  "color": "blue",
+                  "index": 0
+                },
+                "main_priority": {
+                  "text": "Ana yol öncelikli",
+                  "color": "orange",
+                  "index": 1
+                },
+                "side_priority": {
+                  "text": "Yan yol öncelikli",
+                  "color": "purple",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "center",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "Kontrol Aksiyonları",
+      "description": "Seçili deneyin tüm komut sonuçları. Uygulanmayan komutlarda program istenen hedeftir ve uygulama zamanı sonuç bildirimini gösterir. Karar ve uygulama duvar saatiyle ölçülür.",
+      "gridPos": {
+        "x": 0,
+        "y": 48,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT DISTINCT\n    intersection AS \"Kavşak\", command_id AS \"Komut kimliği\",\n    decided_at AS \"Karar zamanı\", applied_at AS \"Uygulama zamanı\",\n    applied_sim_time AS \"Simülasyon zamanı (s)\",\n    previous_program AS \"Önceki program\", program_id AS \"Komut programı\",\n    reason AS \"Karar gerekçesi\",\n    if(applied, 'Uygulandı', 'Uygulanmadı') AS \"Durum\",\n    error AS \"Hata açıklaması\",\n    control_latency_ms AS \"Kontrol (ms)\", e2e_latency_ms AS \"Uçtan uca (ms)\"\nFROM traffic.control_actions\nWHERE run_id = ${run_id:sqlstring}\nORDER BY applied_at DESC, command_id DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Durum"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Uygulandı": {
+                        "text": "Uygulandı",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "Uygulanmadı": {
+                        "text": "Uygulanmadı",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Karar zamanı"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm:ss.SSS"
+              },
+              {
+                "id": "custom.width",
+                "value": 205
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uygulama zamanı"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:YYYY-MM-DD HH:mm:ss.SSS"
+              },
+              {
+                "id": "custom.width",
+                "value": 205
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Komut kimliği"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 320
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Karar gerekçesi"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": []
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Uçtan Uca Gecikme",
+      "description": "Penceredeki en son ham verinin üretiminden başarılı uygulamaya kadar geçen süre (ms). Akış işleme ve karar süresini de içerir. Zaman ekseni uygulamanın duvar saatidir.",
+      "gridPos": {
+        "x": 0,
+        "y": 58,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT applied_at AS time,\n    if(intersection = 'K1', e2e_latency_ms, NULL) AS K1,\n    if(intersection = 'K2', e2e_latency_ms, NULL) AS K2,\n    if(intersection = 'K3', e2e_latency_ms, NULL) AS K3,\n    if(intersection = 'K4', e2e_latency_ms, NULL) AS K4\nFROM (\n    SELECT DISTINCT command_id, intersection, applied_at, e2e_latency_ms\n    FROM traffic.control_actions\n    WHERE run_id = ${run_id:sqlstring}\n      AND intersection IN ('K1','K2','K3','K4')\n      AND applied AND isNotNull(e2e_latency_ms) AND e2e_latency_ms >= 0\n      AND $__timeFilter_ms(applied_at)\n)\nORDER BY time ASC, command_id ASC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "points",
+            "lineWidth": 0,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": false,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Kontrol Gecikmesi",
+      "description": "Karar servisinin komutu oluşturmasından başarılı uygulamaya kadar geçen süre (ms). Karar öncesi veri işlemeyi kapsamaz. Zaman ekseni uygulamanın duvar saatidir.",
+      "gridPos": {
+        "x": 12,
+        "y": 58,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT applied_at AS time,\n    if(intersection = 'K1', control_latency_ms, NULL) AS K1,\n    if(intersection = 'K2', control_latency_ms, NULL) AS K2,\n    if(intersection = 'K3', control_latency_ms, NULL) AS K3,\n    if(intersection = 'K4', control_latency_ms, NULL) AS K4\nFROM (\n    SELECT DISTINCT command_id, intersection, applied_at, control_latency_ms\n    FROM traffic.control_actions\n    WHERE run_id = ${run_id:sqlstring}\n      AND intersection IN ('K1','K2','K3','K4')\n      AND applied AND isNotNull(control_latency_ms) AND control_latency_ms >= 0\n      AND $__timeFilter_ms(applied_at)\n)\nORDER BY time ASC, command_id ASC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": {
+            "drawStyle": "points",
+            "lineWidth": 0,
+            "showPoints": "always",
+            "pointSize": 7,
+            "spanNulls": false,
+            "fillOpacity": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      }
     }
   ]
 }
