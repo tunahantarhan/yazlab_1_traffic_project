@@ -71,6 +71,7 @@ def main():
             "speed_factor": sim["speed_factor"],
             "step_length": sim["step_length"],
             "duration": sim["duration"],
+            "route_file": sim["route_file"].format(scenario=args.scenario, seed=args.seed),
             "intersections": [
                 {"id": i.id, "name": i.name, "tls_id": i.tls_id, "lanes": [vars(lane) for lane in i.lanes]}
                 for i in intersections

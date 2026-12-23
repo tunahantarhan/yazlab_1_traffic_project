@@ -5,18 +5,28 @@ from sumolib import checkBinary
 from config import resolve_path
 
 
+def route_file(sim, scenario, seed):
+    # rota dosyası senaryo ve seed'e göre seçilir, iki kontrol modunda aynı dosya kullanılır
+    return resolve_path(sim["route_file"].format(scenario=scenario, seed=seed))
+
+
 def build_command(sim, scenario, seed, out_dir, gui=False):
-    sumocfg = resolve_path(sim["scenario_dir"]) / f"{scenario}.sumocfg"
-    if not sumocfg.exists():
-        raise FileNotFoundError(f"senaryo dosyası bulunamadı: {sumocfg}")
+    sumocfg = resolve_path(sim["sumocfg"])
+    routes = route_file(sim, scenario, seed)
+    for path in (sumocfg, routes):
+        if not path.exists():
+            raise FileNotFoundError(f"simülasyon dosyası bulunamadı: {path}")
     return [
         checkBinary("sumo-gui" if gui else "sumo"),
         "-c", str(sumocfg),
+        "--route-files", str(routes),
         "--seed", str(seed),
         "--step-length", str(sim["step_length"]),
         "--end", str(sim["duration"]),
         # trafik metrikleri deney sonrası bu dosyalardan hesaplanır
         "--tripinfo-output", str(out_dir / "tripinfo.xml"),
+        # süre dolduğunda ağda kalan araçlar da tripinfo'ya yazılır
+        "--tripinfo-output.write-unfinished", "true",
         "--summary-output", str(out_dir / "summary.xml"),
         "--queue-output", str(out_dir / "queue.xml"),
         "--no-step-log", "true",

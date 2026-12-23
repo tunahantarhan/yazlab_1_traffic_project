@@ -3,7 +3,8 @@
 
 # ---- SİMÜLASYON ----
 simulation:
-  scenario_dir: sumo/scenarios
+  sumocfg: sumo/bagdat.sumocfg   # sadece ağ ve sinyal programları, rota ve çıktılar bridge'den verilir
+  route_file: sumo/routes/{scenario}/seed_{seed}.rou.xml
   step_length: 1.0          # sn
   duration: 3600            # sn, sim zamanı
   speed_factor: 10          # sim zamanı duvar saatinden kaç kat hızlı akar
