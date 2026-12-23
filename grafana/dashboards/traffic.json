@@ -1900,6 +1900,382 @@
           "sort": "none"
         }
       }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Saniyede Kaydedilen Veri",
+      "description": "ClickHouse’a duvar saatinin her saniyesinde kaydedilen ham şerit satırları (kayıt/sn). Toplu alım dalgalanma yaratabilir. Tekrarlanan fiziksel satırlar sayılır.",
+      "gridPos": {
+        "x": 0,
+        "y": 66,
+        "w": 16,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT toStartOfSecond(ingested_at) AS time, count() AS records_per_sec\nFROM traffic.raw_lane_metrics\nWHERE run_id = ${run_id:sqlstring}\n  AND $__timeFilter_ms(ingested_at)\nGROUP BY time\nORDER BY time ASC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: kayıt/sn",
+          "decimals": 0,
+          "min": 0,
+          "displayName": "Ham şerit kayıtları",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "custom": {
+            "axisLabel": "Kayıt/sn",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 1500,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Son Verinin Yaşı",
+      "description": "Seçili deneyin son ham kaydının ClickHouse’a alınmasından beri geçen süre (s). Zaman filtresinden bağımsızdır. Tamamlanan deneylerde doğal olarak artar. Kayıt yoksa veya süre negatifse Veri yok gösterilir.",
+      "gridPos": {
+        "x": 16,
+        "y": 66,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "table",
+          "format": 1,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT if(age_ms >= 0, age_ms / 1000.0, NULL) AS age_seconds\nFROM (\n    SELECT dateDiff('millisecond', maxOrNull(ingested_at), now64(3)) AS age_ms\n    FROM traffic.raw_lane_metrics\n    WHERE run_id = ${run_id:sqlstring}\n)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: s",
+          "decimals": 3,
+          "noValue": "Veri yok",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "gray"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "last"
+          ],
+          "fields": "/^age_seconds$/"
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      }
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Kavşak Bazlı Ortalama Hız",
+      "description": "Simülasyon olay zamanında pencere sonu. Araç bulunan şeritlerin adım bazlı ortalama hızları eşit ağırlıkla ortalanır (km/sa). Yolculuk hızı değildir. Boş pencere için Spark 0 bildirebilir.",
+      "gridPos": {
+        "x": 0,
+        "y": 74,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT window_end AS time,\n    maxOrNullIf(avg_speed, intersection = 'K1') * 3.6 AS K1,\n    maxOrNullIf(avg_speed, intersection = 'K2') * 3.6 AS K2,\n    maxOrNullIf(avg_speed, intersection = 'K3') * 3.6 AS K3,\n    maxOrNullIf(avg_speed, intersection = 'K4') * 3.6 AS K4\nFROM (\n    SELECT intersection, window_end, avg_speed\n    FROM traffic.intersection_indicators\n    WHERE run_id = ${run_id:sqlstring}\n      AND intersection IN ('K1','K2','K3','K4')\n      AND $__timeFilter_ms(window_end)\n    ORDER BY window_end ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n             main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC,\n             avg_speed DESC, avg_occupancy DESC\n    LIMIT 1 BY intersection, window_end\n)\nGROUP BY window_end\nORDER BY time ASC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "velocitykmh",
+          "decimals": 2,
+          "min": 0,
+          "custom": {
+            "axisLabel": "Hız (km/sa)",
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Kavşak Bazlı Doluluk Oranı",
+      "description": "Simülasyon olay zamanında pencere sonu. Araçların kapladığı şerit uzunluğunun yüzdesi, boş şeritler dahil tüm şerit ve adım gözlemleri üzerinden ortalanır. Yol kapasitesi kullanımını göstermez.",
+      "gridPos": {
+        "x": 12,
+        "y": 74,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "format": 0,
+          "pluginVersion": "4.25.0",
+          "rawSql": "SELECT window_end AS time,\n    maxOrNullIf(avg_occupancy, intersection = 'K1') * 100 AS K1,\n    maxOrNullIf(avg_occupancy, intersection = 'K2') * 100 AS K2,\n    maxOrNullIf(avg_occupancy, intersection = 'K3') * 100 AS K3,\n    maxOrNullIf(avg_occupancy, intersection = 'K4') * 100 AS K4\nFROM (\n    SELECT intersection, window_end, avg_occupancy\n    FROM traffic.intersection_indicators\n    WHERE run_id = ${run_id:sqlstring}\n      AND intersection IN ('K1','K2','K3','K4')\n      AND $__timeFilter_ms(window_end)\n    ORDER BY window_end ASC, emitted_at DESC, ingested_at DESC, sim_time_end DESC,\n             main_queue DESC, side_queue DESC, main_wait DESC, side_wait DESC,\n             avg_speed DESC, avg_occupancy DESC\n    LIMIT 1 BY intersection, window_end\n)\nGROUP BY window_end\nORDER BY time ASC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "custom": {
+            "axisLabel": "Doluluk (%)",
+            "axisSoftMin": 0,
+            "axisSoftMax": 100,
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "auto",
+            "spanNulls": false,
+            "insertNulls": 45000,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K1"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K2"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K3"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "K4"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
     }
   ]
 }
