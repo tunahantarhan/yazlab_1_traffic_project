@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <input>
+        <net-file value="network/bagdat.net.xml"/>
+        <additional-files value="signals/bagdat.add.xml"/>
+    </input>
+</configuration>
