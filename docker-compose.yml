@@ -115,10 +115,18 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
       # eklenti grafana açılmadan önce kurulur, datasource provisioning hazır bulsun diye
       GF_PLUGINS_PREINSTALL_SYNC: ${GRAFANA_CLICKHOUSE_PLUGIN}
+      # datasource provisioning dosyası bağlantı bilgilerini bu değişkenlerden okur
+      CLICKHOUSE_HOST: ${CLICKHOUSE_HOST}
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
     ports:
       - "${GRAFANA_PORT}:3000"
     volumes:
       - grafana_data:/var/lib/grafana
+      # datasource ve dashboard'lar açılışta repodaki dosyalardan yüklenir
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
     networks:
       - traffic_net
 
