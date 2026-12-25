@@ -97,6 +97,9 @@ def build_indicators(raw, window_size, slide, watermark, sample_interval):
 
 
 def main():
+    # compose healthcheck'i bu dosyaya bakar, eski çalışmadan kalan işaret silinir
+    ready_file = Path(os.environ.get("READY_FILE", "/tmp/stream_ready"))
+    ready_file.unlink(missing_ok=True)
     settings = load_settings()
     stream = settings["stream"]
     sim = settings["simulation"]
@@ -136,6 +139,7 @@ def main():
     # latest offset'ler ilk trigger'da belirlenir, deney scripti bridge'i bu satırdan sonra başlatır
     while query.isActive and query.lastProgress is None:
         time.sleep(1)
+    ready_file.touch()
     print("indicators akışı hazır", flush=True)
     query.awaitTermination()
 
