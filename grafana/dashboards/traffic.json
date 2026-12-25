@@ -28,14 +28,14 @@
         "query": {
           "refId": "var",
           "queryType": "sql",
-          "rawSql": "SELECT DISTINCT run_id\nFROM traffic.intersection_indicators\nORDER BY run_id DESC"
+          "rawSql": "SELECT run_id\nFROM traffic.intersection_indicators\nGROUP BY run_id\nORDER BY max(window_end) DESC"
         },
-        "definition": "SELECT DISTINCT run_id\nFROM traffic.intersection_indicators\nORDER BY run_id DESC",
+        "definition": "SELECT run_id\nFROM traffic.intersection_indicators\nGROUP BY run_id\nORDER BY max(window_end) DESC",
         "refresh": 1,
         "multi": false,
         "includeAll": false,
         "allowCustomValue": false,
-        "skipUrlSync": true,
+        "skipUrlSync": false,
         "sort": 0,
         "options": [],
         "current": {}
