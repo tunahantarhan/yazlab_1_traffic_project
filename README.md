@@ -21,7 +21,7 @@ Bu komut Kafka, ClickHouse, Grafana, Spark akış işlemcisi ve karar servisini 
 
 1. [Grafana’yı açın](http://localhost:3001) ve `admin` / `admin` ile giriş yapın.
 2. **Dashboards → Traffic → Bağdat Caddesi — Trafik Yönetimi** panosunu açın.
-3. Sol üstteki **Deney** listesinden yeni koşumun kimliğini seçin. Kimlik `normal_adaptive_s11_<başlangıç_ms>` biçimindedir. Pano beş saniyede bir yenilenir.
+3. Pano açılışta en son koşumu seçer. Koşum başladıktan sonra panoyu açtıysanız veya başka bir koşuma bakmak istiyorsanız sol üstteki **Deney** listesini kullanın. Kimlik `normal_adaptive_s11_<başlangıç_ms>` biçimindedir. Pano beş saniyede bir yenilenir.
 
 Koşumun ilerleyişi `docker compose logs -f sumo-bridge` ile izlenebilir. Başka bir senaryo için `.env` içindeki değerleri değiştirip aşağıdaki komutu çalıştırın. Spark yeniden oluşturulur, böylece önceki koşumun watermark değeri yeni kayıtları geç kalmış saymaz.
 
@@ -363,7 +363,18 @@ $env:KAFKA_BOOTSTRAP = "localhost:29092"
 .\.venv\Scripts\python.exe -X utf8 services/sumo_bridge/main.py --scenario main_surge --mode adaptive --seed 11 --gui
 ```
 
-Linux ve macOS’ta `KAFKA_BOOTSTRAP=localhost:29092 .venv/bin/python services/sumo_bridge/main.py ... --gui` biçimi kullanılır. macOS’ta `sumo-gui` için [XQuartz](https://www.xquartz.org/) gerekir. Bu koşum da çıktısını `results/raw/<senaryo>/<mod>/seed_<n>/` dizinine yazar.
+Linux ve macOS’ta aynı adımlar şu biçimdedir. macOS’ta `sumo-gui` için [XQuartz](https://www.xquartz.org/) gerekir (`brew install --cask xquartz`). Kurulumdan sonra oturum yeniden açılmadıysa XQuartz elle başlatılır ve `DISPLAY` tanımlanır.
+
+```bash
+open -a XQuartz && export DISPLAY=:0      # yalnızca macOS
+KAFKA_BOOTSTRAP=localhost:29092 .venv/bin/python services/sumo_bridge/main.py --scenario main_surge --mode adaptive --seed 11 --gui
+```
+
+Bu koşum da çıktısını `results/raw/<senaryo>/<mod>/seed_<n>/` dizinine yazar ve aynı tabloya yazdığı için Grafana panosunda da izlenir.
+
+![SUMO arayüzünde Bağdat Caddesi koridoru](docs/screenshots/sumo_corridor.png)
+
+![K4’te kırmızı ışıkta biriken ana yol kuyruğu](docs/screenshots/sumo_k4_queue.png)
 
 <a id="grafana"></a>
 ## 10. Grafana ile izleme
@@ -388,7 +399,7 @@ Linux ve macOS’ta `KAFKA_BOOTSTRAP=localhost:29092 .venv/bin/python services/s
 
 ![Sinyal programı geçişleri ve kontrol aksiyonları](docs/screenshots/grafana_control_timeline.png)
 
-Yukarıdaki görüntüler `normal_adaptive_s11` koşumu sırasında alınmıştır. Panonun tamamı [grafana_dashboard.png](docs/screenshots/grafana_dashboard.png) dosyasındadır. Deney listesi alfabetik olarak sıralandığı için yeni koşum listede ilk sırada olmayabilir, kimliği listeden seçin.
+Yukarıdaki görüntüler `normal_adaptive_s11` koşumu sırasında alınmıştır. Panonun tamamı [grafana_dashboard.png](docs/screenshots/grafana_dashboard.png) dosyasındadır. Deney listesi en yeni koşum başta olacak şekilde sıralanır. Belirli bir koşum adres çubuğundan da açılabilir: `http://localhost:3001/d/bagdat-traffic?var-run_id=<run_id>`.
 
 Pano varsayılan olarak `now-15m` ile `now+1h` arasını gösterir. Simülasyon 10× hızda ilerlediği için pencere bitişleri duvar saatinin ilerisinde olabilir. Eski koşumlarda başlangıçtan hemen öncesini ve başlangıçtan bir saat sonrasını kapsayan mutlak aralık seçin. Bu aralık hem olay zamanını hem gerçek uygulama ve ClickHouse yazım zamanlarını içermelidir. Kontrol uygulanmayan aralıklarda aksiyon ve gecikme panelleri boş kalabilir.
 
@@ -427,8 +438,8 @@ Tüm matrisi sıfırdan çalıştırmak için ilk komutu, mevcut sonuçları kor
 .\.venv\Scripts\python.exe -B -X utf8 experiments/plot_results.py --input-dir results/summary --output-dir results/figures --dpi 300
 ```
 
-- [metrics_by_run.csv](results/summary/metrics_by_run.csv) 18 koşum için dört kimlik alanı ve 49 metrik içerir.
-- [comparison.csv](results/summary/comparison.csv) üç senaryo için 147 senaryo-metrik karşılaştırması içerir.
+- [metrics_by_run.csv](results/summary/metrics_by_run.csv) 18 koşum için dört kimlik alanı ve 51 metrik içerir.
+- [comparison.csv](results/summary/comparison.csv) üç senaryo için 153 senaryo-metrik karşılaştırması içerir.
 - [comparison.md](results/summary/comparison.md) eşleşmeleri ve gecikmeleri özetler. Grafik scripti yalnızca iki CSV’yi okuyarak [13 PNG](results/figures/) üretir.
 
 Varsayılan analiz eksik veya geçersiz matrisi reddeder. Kısmi çalışma için her iki komuta `--allow-partial` ekleyin ve ayrı dizin kullanın. Tek modlu koşumlar deney CSV’sinde kalır. Yalnızca iki modda da geçerli ölçümü olan aynı senaryo ve seed çiftleri karşılaştırılır.
@@ -473,7 +484,7 @@ Her seed eşit ağırlıklıdır. Tablolarda aritmetik ortalama ± örneklem sta
 
 ### Ortalama hız ve duruş sayısı
 
-Değerler tamamlanan yolculukların `tripinfo.xml` kayıtlarından aynı eşleştirme yöntemiyle hesaplanmıştır. Hız her yolculukta `routeLength / duration` oranının km/sa karşılığı, duruş sayısı SUMO’nun `waitingCount` alanıdır.
+Analiz scripti bu iki ölçümü tamamlanan yolculukların `tripinfo.xml` kayıtlarından `mean_speed_kmh` ve `mean_stops` adlarıyla üretir. Hız her yolculukta `routeLength / duration` oranının km/sa karşılığı, duruş sayısı SUMO’nun `waitingCount` alanıdır. Hızda artış, duruşta azalma iyileşmedir.
 
 | Senaryo | Hız fixed (km/sa) | Hız adaptive (km/sa) | Artış | Duruş fixed | Duruş adaptive | Azalma |
 |---|---:|---:|---:|---:|---:|---:|
@@ -481,7 +492,7 @@ Değerler tamamlanan yolculukların `tripinfo.xml` kayıtlarından aynı eşleş
 | Ana yol artışı | 27,57 ± 0,12 | 29,51 ± 0,83 | %7,05 | 2,34 ± 0,02 | 2,03 ± 0,10 | %13,51 |
 | Yan yol artışı | 29,19 ± 0,04 | 30,15 ± 0,74 | %3,28 | 2,03 ± 0,02 | 1,88 ± 0,12 | %7,36 |
 
-![Yedi trafik metriğinde adaptif kontrolün etkisi](results/figures/08_traffic_improvement.png)
+![Dokuz trafik metriğinde adaptif kontrolün etkisi](results/figures/08_traffic_improvement.png)
 
 ### Eşleştirilmiş bekleme sonuçları
 
@@ -537,14 +548,14 @@ Uçtan uca (E2E) süre, pencerenin en yeni ham kaydının üretiminden uygulamay
 <a id="testler"></a>
 ## 15. Testler ve doğrulama
 
-Temiz Windows klonunda `8de6f10` sürümüyle **75 ana test ve 469 alt test geçti**. Başarısız veya atlanan test yoktu. Sonraki `52feee4` commit’i yalnızca üç analiz çıktısı ve 13 grafik ekledi. 18 koşumun tamamı analiz edildi. Aynı ortamda geçici bir dizine yapılan ikinci üretimde 16 dosyanın SHA-256 değerleri birebir eşleşti.
+Temiz Windows klonunda `8de6f10` sürümüyle 75 ana test ve 469 alt test geçti. Hız ve duruş metrikleri eklendikten sonra beş dosya macOS’ta yeniden çalıştırıldı ve **76 ana test ile 469 alt test geçti**. Başarısız veya atlanan test yoktu. Sonraki `52feee4` commit’i yalnızca üç analiz çıktısı ve 13 grafik ekledi. 18 koşumun tamamı analiz edildi. Aynı ortamda geçici bir dizine yapılan ikinci üretimde 16 dosyanın SHA-256 değerleri birebir eşleşti.
 
 | Test dosyası | Kapsam | Ana test | Alt test |
 |---|---|---:|---:|
 | [test_signals.py](sumo/signals/tests/test_signals.py) | Fazlar, program üretimi ve SUMO yükleme | 18 | 60 |
 | [test_actuator.py](sumo/signals/tests/test_actuator.py) | Gerçek SUMO ve TraCI ile program geçişleri | 14 | 345 |
 | [test_routes.py](sumo/routes/tests/test_routes.py) | Deterministik üretim ve dokuz rota koşumu | 7 | 33 |
-| [test_analyze_results.py](experiments/tests/test_analyze_results.py) | XML, istatistik, eşleştirme ve CLI hata yönetimi | 22 | 31 |
+| [test_analyze_results.py](experiments/tests/test_analyze_results.py) | XML, istatistik, eşleştirme ve CLI hata yönetimi | 23 | 31 |
 | [test_logic.py](services/decision_service/tests/test_logic.py) | Eşikler, histerezis ve program seçimi | 14 | 0 |
 
 Testler canlı Docker servisleri gerektirmez. Sinyal, Actuator ve rota testleri yerel SUMO kullanır.
@@ -571,7 +582,7 @@ $env:PYTHONDONTWRITEBYTECODE = "1"
 | Port veya konteyner adı çakışıyor | `docker ps -a` ile mevcut ortamı bulun. Ayrı proje adı tek başına sabit `container_name` ve portları değiştirmez. Paralel kurulumda bunları, Kafka dış listener’ını ve veri alanlarını birlikte ayırın. |
 | Kafka veya ClickHouse hazır değil | Sağlık durumlarını ve `kafka-init` çıkış kodunu inceleyin. Hata çözülmeden Bridge başlatmayın. |
 | Gösterge veya karar yok | Spark ve karar servisi loglarını kontrol edin. Spark yeni mesajlardan başladığı için hazır olmadan ölçüm yayımlamayın. Elle art arda koşum yapıyorsanız her koşumdan önce `docker compose up -d --force-recreate stream-processor` çalıştırın, aksi halde önceki koşumun watermark değeri yeni kayıtları geç kalmış sayar. |
-| `sumo-gui` açılmıyor | macOS’ta XQuartz kurulu olmalıdır. Arayüz isteğe bağlıdır, Docker akışı arayüz olmadan çalışır. |
+| `sumo-gui` açılmıyor | macOS’ta XQuartz kurulu ve açık olmalı, `DISPLAY=:0` tanımlı olmalıdır. Arayüz isteğe bağlıdır, Docker akışı arayüz olmadan çalışır. |
 | Grafana boş | Doğru `run_id` seçin, ClickHouse’ta koşumun bulunduğunu ve zaman aralığının hem olay hem duvar saatini kapsadığını doğrulayın. |
 | Ham sonuçlar bulunamıyor | Temiz klonda yalnızca özetler ve grafikler vardır. Arşiv kullanıyorsanız `results/raw/raw/` şeklinde fazladan bir dizin oluşmadığını kontrol edin. |
 | Analiz eksik matrisi reddediyor | Senaryo, mod, seed ve dosya kimliklerini kontrol edin. Eksik koşumları tamamlayın veya `--allow-partial` ile ayrı bir kısmi rapor oluşturun. |
