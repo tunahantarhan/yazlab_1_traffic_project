@@ -22,10 +22,10 @@ STATS = ("mean", "p50", "p95", "max")
 LOWER = {
     "unfinished_count", "mean_duration_s", "mean_wait_s", "mean_time_loss_s",
     "mean_depart_delay_s", "median_duration_s", "p95_duration_s", "p95_wait_s",
-    "mean_network_queue_m", "max_network_queue_m", "max_lane_queue_m",
+    "mean_stops", "mean_network_queue_m", "max_network_queue_m", "max_lane_queue_m",
     "teleport_count", "collision_count", "pending_count",
 }
-HIGHER = {"completed_count", "completion_pct", "completed_per_hour"}
+HIGHER = {"completed_count", "completion_pct", "completed_per_hour", "mean_speed_kmh"}
 IDENTITY = ("scenario", "mode", "seed", "run_id")
 
 
@@ -77,7 +77,7 @@ def xml_rows(path, root_tag, row_tag):
 
 
 def analyze_tripinfo(path):
-    durations, waits, losses, delays = [], [], [], []
+    durations, waits, losses, delays, speeds, stops = [], [], [], [], [], []
     seen = set()
     not_departed = 0
     for trip in xml_rows(path, "tripinfos", "tripinfo"):
@@ -110,6 +110,11 @@ def analyze_tripinfo(path):
         waits.append(wait)
         losses.append(loss)
         delays.append(delay)
+        # hız rota uzunluğu ve süreden km/sa olarak, duruş sayısı waitingCount alanından alınır
+        if "routeLength" in a and duration > 0:
+            speeds.append(number(a["routeLength"], "routeLength") / duration * 3.6)
+        if "waitingCount" in a:
+            stops.append(number(a["waitingCount"], "waitingCount", integer=True))
     return {
         "tripinfo_count": len(seen),
         "completed_count": len(durations),
@@ -122,6 +127,8 @@ def analyze_tripinfo(path):
         "median_duration_s": percentile(durations, 50),
         "p95_duration_s": percentile(durations, 95),
         "p95_wait_s": percentile(waits, 95),
+        "mean_speed_kmh": average(speeds),
+        "mean_stops": average(stops),
     }
 
 
@@ -322,7 +329,8 @@ LABELS = {
     "mean_duration_s": "Yolculuk (s)", "mean_wait_s": "Bekleme (s)",
     "mean_time_loss_s": "Zaman kaybı (s)", "mean_depart_delay_s": "Kalkış gecikmesi (s)",
     "median_duration_s": "Medyan yolculuk (s)", "p95_duration_s": "Yolculuk p95 (s)",
-    "p95_wait_s": "Bekleme p95 (s)", "mean_network_queue_m": "Ortalama ağ kuyruğu (m)",
+    "p95_wait_s": "Bekleme p95 (s)", "mean_speed_kmh": "Ortalama hız (km/sa)",
+    "mean_stops": "Araç başına duruş", "mean_network_queue_m": "Ortalama ağ kuyruğu (m)",
     "max_network_queue_m": "En yüksek ağ kuyruğu (m)", "max_lane_queue_m": "En uzun şerit kuyruğu (m)",
     "teleport_count": "Teleport", "collision_count": "Çarpışma",
     "records_sent_count": "Gönderilen kayıt", "records_stored_count": "Kaydedilen kayıt",

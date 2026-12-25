@@ -24,7 +24,8 @@ STATS = ("mean", "p50", "p95", "max")
 RUN_COLUMNS = """
 scenario mode seed run_id planned_count tripinfo_count completed_count unfinished_count
 undeparted_tripinfo_count mean_duration_s mean_wait_s mean_time_loss_s mean_depart_delay_s
-median_duration_s p95_duration_s p95_wait_s inserted_count arrived_count running_count
+median_duration_s p95_duration_s p95_wait_s mean_speed_kmh mean_stops
+inserted_count arrived_count running_count
 pending_count teleport_count collision_count last_step_time_s elapsed_s completion_pct
 completed_per_hour mean_network_queue_m max_network_queue_m max_lane_queue_m
 records_sent_count records_stored_count indicator_windows_count switches_count
@@ -37,12 +38,15 @@ adaptive_stddev delta absolute_change change_pct improvement_pct
 ROUTE = "sumo/routes/{scenario}/seed_{seed}.rou.xml"
 
 
-def trip(key, duration, wait=0, loss=0, delay=0, depart=0, arrival=None, vaporized=""):
+def trip(key, duration, wait=0, loss=0, delay=0, depart=0, arrival=None, vaporized="",
+         length=None, stops=None):
     if arrival is None:
         arrival = duration
+    extra = "" if length is None else f' routeLength="{length}"'
+    extra += "" if stops is None else f' waitingCount="{stops}"'
     return (f'<tripinfo id="{key}" depart="{depart}" arrival="{arrival}" '
             f'duration="{duration}" waitingTime="{wait}" timeLoss="{loss}" '
-            f'departDelay="{delay}" vaporized="{vaporized}"/>')
+            f'departDelay="{delay}" vaporized="{vaporized}"{extra}/>')
 
 
 def step(t, inserted=2, arrived=1, running=1, waiting=0, teleports=0, collisions=0):
@@ -94,10 +98,21 @@ class XmlTests(TempCase):
         self.assertAlmostEqual(row["p95_duration_s"], 29)
         self.assertAlmostEqual(row["p95_wait_s"], 5.8)
 
+    def test_speed_and_stops_use_completed_trips(self):
+        path = self.xml("tripinfos", trip("a", 10, length=100, stops=1),
+                        trip("b", 20, length=100, stops=3),
+                        trip("c", 50, length=100, stops=9, arrival=-1))
+        row = analysis.analyze_tripinfo(path)
+        self.assertAlmostEqual(row["mean_speed_kmh"], 27)
+        self.assertEqual(row["mean_stops"], 2)
+        row = analysis.analyze_tripinfo(self.xml("tripinfos", trip("a", 10)))
+        self.assertIsNone(row["mean_speed_kmh"])
+        self.assertIsNone(row["mean_stops"])
+
     def test_no_arrivals_and_real_zero(self):
         row = analysis.analyze_tripinfo(self.xml("tripinfos", trip("a", 900, arrival=-1)))
         self.assertEqual(row["completed_count"], 0)
-        for key in RUN_COLUMNS[9:16]:
+        for key in RUN_COLUMNS[9:18]:
             self.assertIsNone(row[key])
         row = analysis.analyze_tripinfo(self.xml("tripinfos", trip("a", 10)))
         for key in ("mean_wait_s", "p95_wait_s", "mean_time_loss_s", "mean_depart_delay_s"):
@@ -218,7 +233,7 @@ class RunTests(TempCase):
             metrics[group + "_latency_ms"] = None if mode == "fixed" and i < 2 else latency
         write_json(folder / "system_metrics.json", metrics)
         (folder / "tripinfo.xml").write_text(
-            "<tripinfos>" + trip("done", duration) +
+            "<tripinfos>" + trip("done", duration, length=10 * duration, stops=1) +
             trip("running", steps, arrival=-1, vaporized="end") + "</tripinfos>", encoding="utf-8")
         summary = "".join(step(t, 2, int(t >= duration), 1 if t >= duration else 2)
                           for t in range(steps))
@@ -305,8 +320,8 @@ class RunTests(TempCase):
         self.assertEqual(snapshot(self.raw), before)
         runs = self.table("metrics_by_run.csv", RUN_COLUMNS)
         pairs = self.table("comparison.csv", PAIR_COLUMNS)
-        self.assertEqual((len(runs), len(RUN_COLUMNS)), (18, 53))
-        self.assertEqual((len(pairs), len(PAIR_COLUMNS)), (147, 12))
+        self.assertEqual((len(runs), len(RUN_COLUMNS)), (18, 55))
+        self.assertEqual((len(pairs), len(PAIR_COLUMNS)), (153, 12))
         self.assertEqual(len({r["run_id"] for r in runs}), 18)
         self.assertEqual([(r["scenario"], r["mode"], int(r["seed"])) for r in runs],
                          list(itertools.product(SCENARIOS, MODES, SEEDS)))
