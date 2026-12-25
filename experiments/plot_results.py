@@ -27,7 +27,8 @@ INK = "#20334A"
 METRICS = """
 planned_count tripinfo_count completed_count unfinished_count undeparted_tripinfo_count
 mean_duration_s mean_wait_s mean_time_loss_s mean_depart_delay_s median_duration_s
-p95_duration_s p95_wait_s inserted_count arrived_count running_count pending_count
+p95_duration_s p95_wait_s mean_speed_kmh mean_stops inserted_count arrived_count
+running_count pending_count
 teleport_count collision_count last_step_time_s elapsed_s completion_pct completed_per_hour
 mean_network_queue_m max_network_queue_m max_lane_queue_m records_sent_count
 records_stored_count indicator_windows_count switches_count records_per_sec max_gap_ms
@@ -201,10 +202,11 @@ def footer(fig, adaptive=False, fallback=False):
 def improvement(pairs, count):
     fig = page("Adaptive ile trafik performansındaki iyileşme",
                "Fixed değerine göre değişim (%)  •  Yeşil iyileşme, kırmızı kötüleşme, gri değişim yok.",
-               count, 7.5, 14)
-    labels = ["Yolculuk süresi", "Bekleme süresi", "Zaman kaybı", "Tamamlanan yolculuk",
-              "Tamamlanamayan yolculuk", "Ortalama ağ kuyruğu", "Maksimum ağ kuyruğu"]
-    metrics = [c[1] for c in CHARTS[:7]]
+               count, 9, 14)
+    labels = ["Yolculuk süresi", "Bekleme süresi", "Zaman kaybı", "Ortalama hız", "Duruş sayısı",
+              "Tamamlanan yolculuk", "Tamamlanamayan yolculuk", "Ortalama ağ kuyruğu",
+              "Maksimum ağ kuyruğu"]
+    metrics = [c[1] for c in CHARTS[:3]] + ["mean_speed_kmh", "mean_stops"] + [c[1] for c in CHARTS[3:7]]
     limit = max(abs(pairs[s, m]["improvement_pct"] or 0) for s in SCENARIOS for m in metrics) or 1
     for i, (scenario, name) in enumerate(SCENARIOS.items()):
         ax = fig.add_axes([.205 + i*.263, .14, .247, .62])
@@ -225,8 +227,8 @@ def improvement(pairs, count):
                         ha="left" if v >= 0 else "right", va="center", color=color, weight="bold")
             ax.text(0, j+.33, "Seed " + pair["paired_seeds"].replace(";", ", "), ha="center",
                     va="center", size=8, color="#526479", backgroundcolor="white")
-        ax.set(xlim=(-limit*1.85, limit*1.85), ylim=(6.6, -.55))
-        ax.set_yticks(range(7), labels if not i else [])
+        ax.set(xlim=(-limit*1.85, limit*1.85), ylim=(len(metrics) - .4, -.55))
+        ax.set_yticks(range(len(metrics)), labels if not i else [])
         ax.set_xticks([])
         ax.tick_params(length=0, pad=10)
         for spine in ax.spines.values():
