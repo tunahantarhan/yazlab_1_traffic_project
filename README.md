@@ -4,7 +4,7 @@
 
 Üç senaryoda yapılan **18 simülasyon deneyinde** adaptif kontrol, sabit plana göre ortalama beklemeyi normal trafikte **%20,10**, ana yol talebi arttığında **%16,39**, yan yol girişleri arttığında **%9,23** azalttı. Dokuz eşleştirilmiş koşumun ikisinde bekleme arttı. Bu ölçümler sentetik trafik talebiyle elde edildi. Sistem fiziksel trafik ışıklarına bağlı değildir.
 
-**Başlangıç noktaları** · [Hızlı başlangıç](#hizli) · [Sonuçları incele](#sonuclar) · [Sistemi kur](#kurulum) · [Tek deney çalıştır](#calistirma) · [Grafikleri yeniden üret](#analiz)
+**Başlangıç noktaları** · [Hızlı başlangıç](#hizli) · [Sonuçları incele](#sonuclar) · [Sistemi kur](#kurulum) · [Tek deney çalıştır](#calistirma) · [Grafikleri yeniden üret](#analiz) · [Proje raporu (PDF)](docs/Proje_Raporu.pdf)
 
 ![Grafana panosu: kavşak yoğunlukları, aktif programlar, kuyruk ve bekleme göstergeleri](docs/screenshots/grafana_overview.png)
 
@@ -146,7 +146,7 @@ Host üzerinde [deney çalıştırıcısı](experiments/run_experiments.py) serv
 ├── clickhouse/                   # config/ ve init/
 ├── grafana/                      # provisioning/ ve dashboards/
 ├── experiments/                  # Deney, analiz, grafik scriptleri ve testler
-├── docs/                         # Mimari diyagram (PNG, draw.io)
+├── docs/                         # Proje raporu (PDF), mimari diyagram (PNG, draw.io)
 │   └── screenshots/              # Grafana ve SUMO ekran görüntüleri
 └── results/
     ├── summary/                  # İki CSV ve karşılaştırma raporu
